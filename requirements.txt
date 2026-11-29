@@ -1,0 +1,3 @@
+# MEFT - Minecraft External Files Transferer
+# No external dependencies required.
+# Uses Python standard library.
