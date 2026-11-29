@@ -1,5 +1,5 @@
-# MEFT
-### Minecraft External Files Transferer
+<h1 align="center">MEFT</h1>
+<h3 align="center">Minecraft External Files Transferer</h3>
 
 <p align="center">
   A lightweight Python tool designed to make Minecraft file transfers and installations easier.
