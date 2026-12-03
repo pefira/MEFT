@@ -107,20 +107,20 @@ MEFT/
 
 *The directory structure may change as development progresses.*
 
-## 🛠️ Built With
+## Built With
 
 - [Python](https://www.python.org/) — Main programming language.
 - [SQLite](https://www.sqlite.org/) — Database support.
 - [TCP Sockets](https://docs.python.org/3/library/socket.html) — Network communication.
 - [PyInstaller](https://pyinstaller.org/) — Executable packaging.
 
-## ⚠️ Disclaimer
+## Disclaimer
 
 MEFT is an independent project. It is not affiliated with, endorsed by, or officially associated with Mojang Studios, Microsoft, Modrinth, CurseForge, or TLauncher.
 
 Minecraft is a trademark of Mojang Studios.
 
-## 👨‍💻 Author
+## Author
 
 **Developed by pefira**
 

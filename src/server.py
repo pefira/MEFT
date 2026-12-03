@@ -1,4 +1,4 @@
-import socket, sys, os, zipfile, tempfile, tkinter as tk
+import socket, sys, os, zipfile, tempfile, tkinter as tk, time
 from tkinter import filedialog
 
 RESET = "\033[0m"
@@ -24,6 +24,36 @@ def selectFolder(typeTitle):
 
     root.destroy()
     return folder
+
+def show_progress(received, total, started_at, width=35):
+    if total > 0:
+        fraction = min(received / total, 1.0)
+        percentage = fraction * 100
+    else:
+        fraction = 1.0
+        percentage = 100.0
+
+    filled = int(width * fraction)
+    bar = "█" * filled + "░" * (width - filled)
+
+    elapsed = max(time.monotonic() - started_at, 0.001)
+    speed = received / elapsed
+    speed_text = (
+        f"{speed / (1024 * 1024):.2f} MB/s"
+        if speed >= 1024 * 1024
+        else f"{speed / 1024:.1f} KB/s"
+    )
+
+    received_mb = received / (1024 * 1024)
+    total_mb = total / (1024 * 1024)
+
+    sys.stdout.write(
+        f"\r{CYAN}[{bar}{CYAN}] "
+        f"{percentage:6.2f}%  "
+        f"{received_mb:.2f}/{total_mb:.2f} MB  "
+        f"{speed_text}{RESET}"
+    )
+    sys.stdout.flush()
 
 def main():
     if TYPE == 1:
@@ -61,9 +91,10 @@ def main():
                     zipf.write(source, destination)
 
         size = os.path.getsize(zipPath)
+        size_mb = size / (1024 * 1024)
         bytesName = zipName.encode("utf-8")
 
-        print(f"{GREEN}Compression complete: {size} bytes")
+        print(f"{GREEN}Compression complete: {size_mb:.2f} megabytes")
         print(f"{GREEN}Waiting the connection on port {CYAN}5000{GREEN}...")
 
         with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as server:
@@ -74,6 +105,9 @@ def main():
             conn, addr = server.accept()
 
             with conn:
+                received = 0
+                started_at = time.monotonic()
+
                 print(f"{GREEN}Client connected: {CYAN}{addr}")
 
                 conn.sendall(len(bytesName).to_bytes(4, "big"))
@@ -83,6 +117,8 @@ def main():
                 with open(zipPath, "rb") as fil:
                     while chunk := fil.read(65536):
                         conn.sendall(chunk)
+                        received += len(chunk)
+                        show_progress(received, size, started_at)
 
         print(f"{GREEN}Transfer complete!")
 
